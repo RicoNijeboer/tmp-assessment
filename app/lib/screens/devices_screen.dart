@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../api/api_exception.dart';
 import '../models/device.dart';
+import '../router/app_router.dart';
 import '../services/auth_service.dart';
 import '../services/device_service.dart';
 import '../widgets/device_tile.dart';
@@ -12,6 +14,8 @@ import '../widgets/message_view.dart';
 /// Shows a spinner while loading, a message with "Opnieuw proberen" when
 /// loading fails, and a message of its own when the user has no devices yet.
 /// A 401 logs the user out, which sends them back to the login screen.
+/// Tapping a device opens its detail screen. The list loads again when
+/// [DeviceService] reports that a device has changed, e.g. was renamed.
 class DevicesScreen extends StatefulWidget {
   const DevicesScreen({
     super.key,
@@ -36,7 +40,14 @@ class _DevicesScreenState extends State<DevicesScreen> {
   @override
   void initState() {
     super.initState();
+    widget.deviceService.addListener(_load);
     _load();
+  }
+
+  @override
+  void dispose() {
+    widget.deviceService.removeListener(_load);
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -52,6 +63,16 @@ class _DevicesScreenState extends State<DevicesScreen> {
       if (!mounted) return;
       setState(() => _error = error);
     }
+  }
+
+  void _open(Device device) {
+    context.goNamed(
+      AppRoutes.deviceDetailName,
+      pathParameters: {'deviceId': '${device.id}'},
+      // Saves the detail screen a request; it loads the device itself when
+      // it is opened without one, e.g. after a page refresh on web.
+      extra: device,
+    );
   }
 
   @override
@@ -99,7 +120,10 @@ class _DevicesScreenState extends State<DevicesScreen> {
         padding: const EdgeInsets.all(16),
         itemCount: devices.length,
         separatorBuilder: (context, index) => const SizedBox(height: 8),
-        itemBuilder: (context, index) => DeviceTile(device: devices[index]),
+        itemBuilder: (context, index) {
+          final device = devices[index];
+          return DeviceTile(device: device, onTap: () => _open(device));
+        },
       ),
     );
   }

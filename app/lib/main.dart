@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:go_router/go_router.dart';
 
@@ -34,6 +35,11 @@ class ArdoApp extends StatelessWidget {
     return MaterialApp.router(
       title: 'Ardo',
       theme: buildAppTheme(),
+      // The app is Dutch only, so Flutter's own widgets (the date picker,
+      // tooltips such as "Terug") are too, whatever language the phone has.
+      locale: const Locale('nl'),
+      supportedLocales: const [Locale('nl')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: router,
       debugShowCheckedModeBanner: false,
     );

@@ -54,6 +54,18 @@ class ApiClient {
     );
   }
 
+  /// PATCHes [body] as JSON to [path] and returns the decoded JSON body, or
+  /// null when the response has no body.
+  Future<Map<String, dynamic>?> patch(String path, {Object? body}) {
+    return _send(
+      () => _http.patch(
+        _uri(path),
+        headers: _headers,
+        body: body == null ? null : jsonEncode(body),
+      ),
+    );
+  }
+
   Uri _uri(String path, [Map<String, String>? query]) {
     final uri = Uri.parse('$baseUrl$path');
     return query == null ? uri : uri.replace(queryParameters: query);

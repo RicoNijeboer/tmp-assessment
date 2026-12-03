@@ -16,4 +16,13 @@ class DevicePolicy
     {
         return $device->user_id === $user->id;
     }
+
+    /**
+     * A customer changes only the devices they own. As with viewing, a refusal
+     * becomes a 404.
+     */
+    public function update(User $user, Device $device): bool
+    {
+        return $device->user_id === $user->id;
+    }
 }

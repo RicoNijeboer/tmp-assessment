@@ -16,7 +16,7 @@ class DeviceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
-        leading: Icon(_iconFor(device.type)),
+        leading: Icon(iconFor(device.type)),
         title: Text(device.name),
         subtitle: Text(
           '${device.type.label} · geïnstalleerd op '
@@ -28,7 +28,8 @@ class DeviceTile extends StatelessWidget {
     );
   }
 
-  static IconData _iconFor(DeviceType type) => switch (type) {
+  /// The icon the app uses for a device of [type].
+  static IconData iconFor(DeviceType type) => switch (type) {
     DeviceType.battery => Icons.battery_charging_full,
     DeviceType.evCharger => Icons.ev_station,
     DeviceType.heatPump => Icons.heat_pump,

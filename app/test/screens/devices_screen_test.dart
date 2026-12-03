@@ -45,6 +45,9 @@ class FakeDeviceService extends DeviceService {
     requests.add(completer);
     return completer.future;
   }
+
+  /// What a successful rename does: tell the listeners a device changed.
+  void reportChange() => notifyListeners();
 }
 
 void main() {
@@ -129,6 +132,37 @@ void main() {
       find.text('Het is niet gelukt om je apparaten op te halen.'),
       findsNothing,
     );
+  });
+
+  testWidgets('loads the devices again when one of them has changed', (
+    tester,
+  ) async {
+    await pumpScreen(tester);
+
+    devices.requests.single.complete([device()]);
+    await tester.pumpAndSettle();
+
+    devices.reportChange();
+    await tester.pump();
+
+    expect(devices.requests, hasLength(2));
+    // The list stays in sight while it loads again.
+    expect(find.text('Thuisbatterij'), findsOneWidget);
+
+    devices.requests.last.complete([device(name: 'Batterij schuur')]);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Batterij schuur'), findsOneWidget);
+    expect(find.text('Thuisbatterij'), findsNothing);
+  });
+
+  testWidgets('stops listening for changes once it is gone', (tester) async {
+    await pumpScreen(tester);
+    await tester.pumpWidget(const SizedBox());
+
+    devices.reportChange();
+
+    expect(devices.requests, hasLength(1));
   });
 
   testWidgets('logs out when the session has expired', (tester) async {

@@ -48,6 +48,21 @@ void main() {
       expect(seen.url.queryParameters, {'q': 'a b'});
     });
 
+    test('sends the body of a PATCH as JSON', () async {
+      late http.Request seen;
+      final client = clientReturning(
+        http.Response(jsonEncode({'data': {}}), 200),
+        onRequest: (request) => seen = request,
+      );
+
+      await client.patch('/v1/things/1', body: {'name': 'Nieuw'});
+
+      expect(seen.method, 'PATCH');
+      expect(seen.url.path, '/api/v1/things/1');
+      expect(seen.headers['Content-Type'], startsWith('application/json'));
+      expect(jsonDecode(seen.body), {'name': 'Nieuw'});
+    });
+
     test('a 401 is an UnauthenticatedException', () async {
       final client = clientReturning(
         http.Response(jsonEncode({'message': 'Unauthenticated.'}), 401),

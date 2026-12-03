@@ -72,6 +72,38 @@ Errors:
 | 404 | The device does not exist or belongs to another user |
 | 422 | `date` is missing, malformed or in the future |
 
+## PATCH /api/v1/devices/{id}
+
+Gives one of the user's devices a name of their own.
+
+Request body:
+
+- `name` (required): the new name, at most 40 characters. Spaces at the start
+  and the end are removed and do not count.
+
+Response 200: the device as it is now, in the same shape as in
+`GET /api/v1/devices`.
+
+    {
+      "data": {
+        "id": 1,
+        "name": "Batterij schuur",
+        "type": "battery",
+        "online": true,
+        "installed_at": "2026-10-12T08:30:00Z"
+      }
+    }
+
+Only `name` can be changed; any other field in the body is ignored.
+
+Errors:
+
+| Status | When |
+| --- | --- |
+| 401 | Missing or invalid token |
+| 404 | The device does not exist or belongs to another user |
+| 422 | `name` is missing, empty, not a string or longer than 40 characters |
+
 ## Errors in general
 
 Every error has a `message`. A 422 also has `errors`, with the messages per
